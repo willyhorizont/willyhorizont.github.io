@@ -1,11 +1,11 @@
 {
-    "name": "willyhorizont.github.io",
-    "version": "2.3.6",
-    "description": "willyhorizont.github.io",
-    "main": "runtime/index.js",
-    "files": [
-        "runtime/utils.js",
-        "runtime/utils-date.js",
-        "runtime/utils-zyx.js"
-    ]
+  "name": "willyhorizont.github.io",
+  "version": "2.3.30",
+  "description": "willyhorizont.github.io",
+  "main": "runtime/index.js",
+  "files": [
+    "runtime/utils.js",
+    "runtime/utils-date.js",
+    "runtime/utils-zyx.js"
+  ]
 }

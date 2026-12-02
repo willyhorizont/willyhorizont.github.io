@@ -1,3 +1,6 @@
+[Last updated: 02 Dec 2026 @ 09:20 PM][version: 2.3.30]
+add LXDELOS;
+
 [Last updated: 18 Nov 2026 @ 07:23 PM][version: 2.3.29]
 set window.title back after print;
 
