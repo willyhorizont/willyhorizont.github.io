@@ -1,22 +1,31 @@
 #!/bin/bash
 
-$HOME/willyhorizont.github.io/linux/confirm-cmd.sh || exit 1
-
 SD=$(dirname "$(realpath "$0")")
 RD=$(realpath "$SD")
-V="2.3.30" # ! DON'T FORGET TO CHANGE VERSION BEFORE RUNNING !!!!
+V="2.3.31" # ! DON'T FORGET TO CHANGE VERSION BEFORE RUNNING !!!!
 T=$(date "+%d %b %Y @ %I:%M %p")
 cd "$RD" || exit
-
-python3 "$HOME/willyhorizont.github.io/linux/npm-version.py" "$V" "$RD"
-
+esc_v() {
+    [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
+    printf '%s' "${1//./\\.}"
+}
+if ! v_esc=$(esc_v "$V"); then
+    echo "[Error] Invalid version format [$V]!" >&2
+    exit 1
+fi
+if [ -f "$RD/changelog.txt" ] && grep -q "version: ${v_esc}" "$RD/changelog.txt"; then
+    echo "[Error] Version [$V] already used!" >&2
+    exit 1
+fi
+$HOME/willyhorizont.github.io/linux-debian-lxde/confirm-cmd.sh --msg "Confirm Commit" || exit 1
+python3 "$HOME/willyhorizont.github.io/linux-debian-lxde/npm-version.py" "$V" "$RD"
 H="
 [Last updated: $T][version: $V]
 "
 H=$(sed -e '/./,$!d' <<< "$H")
 # ! DON'T FORGET TO CHANGE COMMIT MESSAGE BEFORE RUNNING !!!!
 M="
-add LXDELOS;
+add ig-mgr;
 "
 M=$(sed -e '/./,$!d' <<< "$M")
 M="$H

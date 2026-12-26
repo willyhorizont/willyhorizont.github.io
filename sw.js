@@ -1,4 +1,4 @@
-const CACHE_NAME = "willyhorizont.github.io#2.3.30"; 
+const CACHE_NAME = "willyhorizont.github.io#2.3.31"; 
 const ASSETS = [
     "./style.css",
 

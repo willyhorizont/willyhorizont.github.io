@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IG Mgr</title>
+</head>
+<body style="font-family: sans-serif; margin: 20px 10% 20px 20px; background: #f9f9f9; color: #222; box-sizing: border-box;">
+
+    <div style="width: 100%; margin: 0 0 12px 0;">
+        <button id="btn-open-url-in-new-tab" style="width: 100%; padding: 10px 14px; cursor: pointer; font-family: monospace; font-size: 14px; font-weight: bold; background: #2563eb; color: #ffffff; border: 1px solid #1d4ed8; border-radius: 4px; text-align: center; word-break: break-all;">https://instagram.com/-/</button>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0; display: flex; flex-wrap: wrap; gap: 10px;">
+        <button id="btn-followed" style="flex: 1 1 120px; padding: 10px 14px; cursor: pointer; font-weight: bold; background: #d1fae5; border: 1px solid #10b981; border-radius: 4px; text-align: center;">Followed</button>
+        <button id="btn-not-follow" style="flex: 1 1 120px; padding: 10px 14px; cursor: pointer; font-weight: bold; background: #fee2e2; border: 1px solid #ef4444; border-radius: 4px; text-align: center;">Not Follow</button>
+        <button id="btn-move-to-trash" style="flex: 1 1 120px; padding: 10px 14px; cursor: pointer; font-weight: bold; background: #e5e7eb; border: 1px solid #6b7280; border-radius: 4px; text-align: center;">Move to Trash</button>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0;">
+        <label for="textarea-import-json" style="display: block; margin-bottom: 4px; font-weight: bold;">Import JSON:</label>
+        <textarea id="textarea-import-json" rows="4" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;" placeholder='{"textarea-followed":"","textarea-not-follow":"","textarea-trash":"","textarea-queue":""}'></textarea>
+        <div id="count-import-json" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 characters</div>
+        <div id="status-import-json" style="margin-top: 2px; font-size: 12px; color: #555; font-family: monospace;">Paste localStorage JSON object to restore state</div>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0;">
+        <label for="textarea-queue" style="display: block; margin-bottom: 4px; font-weight: bold;">IG Handles (Queue):</label>
+        <textarea id="textarea-queue" rows="8" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;" placeholder="makemine.cos&#10;cami.salamiii&#10;finemom.szn&#10;kikyo.za"></textarea>
+        <div id="count-queue" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 lines</div>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0; display: flex; flex-direction: row; flex-wrap: wrap; gap: 16px;">
+        <div style="min-width: 240px; flex: 1 1 240px;">
+            <label for="textarea-followed" style="display: block; margin-bottom: 4px; font-weight: bold;">Following:</label>
+            <textarea id="textarea-followed" rows="12" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;"></textarea>
+            <div id="count-followed" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 lines</div>
+        </div>
+
+        <div style="min-width: 240px; flex: 1 1 240px;">
+            <label for="textarea-not-follow" style="display: block; margin-bottom: 4px; font-weight: bold;">Not Follow:</label>
+            <textarea id="textarea-not-follow" rows="12" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;"></textarea>
+            <div id="count-not-follow" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 lines</div>
+        </div>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0;">
+        <label for="textarea-trash" style="display: block; margin-bottom: 4px; font-weight: bold;">Trash:</label>
+        <textarea id="textarea-trash" rows="6" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;"></textarea>
+        <div id="count-trash" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 lines</div>
+    </div>
+
+    <div style="width: 100%; margin: 0 0 16px 0;">
+        <label for="textarea-rest" style="display: block; margin-bottom: 4px; font-weight: bold;">Result (Queue + Not Follow):</label>
+        <textarea id="textarea-rest" rows="10" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;"></textarea>
+        <div id="count-rest" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">0 lines</div>
+    </div>
+
+    <div style="width: 100%; margin: 0;">
+        <label for="textarea-result-json" style="display: block; margin-bottom: 4px; font-weight: bold;">Export JSON:</label>
+        <textarea id="textarea-result-json" rows="6" style="width: 100%; box-sizing: border-box; padding: 8px; font-family: monospace;">{"textarea-followed":"","textarea-not-follow":"","textarea-trash":"","textarea-queue":""}</textarea>
+        <div id="count-result-json" style="margin-top: 4px; font-size: 12px; color: #555; font-family: monospace;">90 characters</div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'ig_mgr_state';
+        const STATE_KEYS = [
+            'textarea-followed',
+            'textarea-not-follow',
+            'textarea-trash',
+            'textarea-queue'
+        ];
+
+        const importJsonTextarea = document.getElementById('textarea-import-json');
+        const importJsonCount = document.getElementById('count-import-json');
+        const importJsonStatus = document.getElementById('status-import-json');
+        const queueTextarea = document.getElementById('textarea-queue');
+        const followedTextarea = document.getElementById('textarea-followed');
+        const notFollowTextarea = document.getElementById('textarea-not-follow');
+        const trashTextarea = document.getElementById('textarea-trash');
+        const restTextarea = document.getElementById('textarea-rest');
+        const resultJsonTextarea = document.getElementById('textarea-result-json');
+        const resultJsonCount = document.getElementById('count-result-json');
+        const queueCount = document.getElementById('count-queue');
+        const followedCount = document.getElementById('count-followed');
+        const notFollowCount = document.getElementById('count-not-follow');
+        const trashCount = document.getElementById('count-trash');
+        const restCount = document.getElementById('count-rest');
+        const openUrlBtn = document.getElementById('btn-open-url-in-new-tab');
+        const followedBtn = document.getElementById('btn-followed');
+        const notFollowBtn = document.getElementById('btn-not-follow');
+        const trashBtn = document.getElementById('btn-move-to-trash');
+
+        function parseUniqueLines(rawText) {
+            const seen = new Set();
+            const result = [];
+            for (const rawLine of String(rawText || '').split(/\r?\n/)) {
+                const trimmed = rawLine.trim();
+                if (!trimmed) continue;
+                if (!seen.has(trimmed)) {
+                    seen.add(trimmed);
+                    result.push(trimmed);
+                }
+            }
+            return result;
+        }
+
+        function normalizeKeepEmptyLines(el, excludeSet = null) {
+            const raw = el.value;
+            const lines = raw.split(/\r?\n/);
+            const seen = new Set();
+            const out = [];
+            const nonEmpty = [];
+
+            for (const rawLine of lines) {
+                const trimmed = rawLine.trim();
+                if (!trimmed) {
+                    out.push('');
+                    continue;
+                }
+                if (excludeSet && excludeSet.has(trimmed)) {
+                    continue;
+                }
+                if (!seen.has(trimmed)) {
+                    seen.add(trimmed);
+                    out.push(trimmed);
+                    nonEmpty.push(trimmed);
+                }
+            }
+
+            const formatted = out.join('\n');
+            if (el.value !== formatted) {
+                const pos = el.selectionStart;
+                el.value = formatted;
+                const nextPos = Math.min(pos, formatted.length);
+                el.setSelectionRange(nextPos, nextPos);
+            }
+            return nonEmpty;
+        }
+
+        function filterTextareaLines(el, excludeSet) {
+            const lines = el.value.split(/\r?\n/);
+            const seen = new Set();
+            const out = [];
+            const nonEmpty = [];
+
+            for (const rawLine of lines) {
+                const trimmed = rawLine.trim();
+                if (!trimmed) {
+                    out.push('');
+                    continue;
+                }
+                if (excludeSet.has(trimmed)) {
+                    continue;
+                }
+                if (!seen.has(trimmed)) {
+                    seen.add(trimmed);
+                    out.push(trimmed);
+                    nonEmpty.push(trimmed);
+                }
+            }
+
+            const formatted = out.join('\n');
+            if (el.value !== formatted) {
+                el.value = formatted;
+            }
+            return nonEmpty;
+        }
+
+        function formatCount(n) {
+            return n === 1 ? '1 line' : n + ' lines';
+        }
+
+        function formatCharCount(n) {
+            return n === 1 ? '1 character' : n + ' characters';
+        }
+
+        function updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines) {
+            queueCount.textContent = formatCount(queueLines.length);
+            followedCount.textContent = formatCount(followedLines.length);
+            notFollowCount.textContent = formatCount(notFollowLines.length);
+            trashCount.textContent = formatCount(trashLines.length);
+            restCount.textContent = formatCount(restLines.length);
+        }
+
+        function updateOpenButton(queueLines) {
+            if (queueLines.length > 0) {
+                const username = queueLines[0].replace(/^@/, '');
+                openUrlBtn.textContent = 'https://instagram.com/' + username + '/';
+                openUrlBtn.disabled = false;
+                openUrlBtn.style.opacity = '1';
+            } else {
+                openUrlBtn.textContent = 'https://instagram.com/-/';
+                openUrlBtn.disabled = true;
+                openUrlBtn.style.opacity = '0.5';
+            }
+        }
+
+        function computeRest(queueLines, notFollowLines) {
+            const seen = new Set();
+            const combined = [];
+            for (const item of [...queueLines, ...notFollowLines]) {
+                if (!seen.has(item)) {
+                    seen.add(item);
+                    combined.push(item);
+                }
+            }
+            return combined;
+        }
+
+        function buildStateObject() {
+            return {
+                'textarea-followed': parseUniqueLines(followedTextarea.value).join('\n'),
+                'textarea-not-follow': parseUniqueLines(notFollowTextarea.value).join('\n'),
+                'textarea-trash': parseUniqueLines(trashTextarea.value).join('\n'),
+                'textarea-queue': parseUniqueLines(queueTextarea.value).join('\n')
+            };
+        }
+
+        function syncExportJsonFromStorage() {
+            let storedRaw = '';
+            try {
+                storedRaw = localStorage.getItem(STORAGE_KEY) || '';
+            } catch (e) {}
+            if (!storedRaw) {
+                storedRaw = JSON.stringify(buildStateObject());
+            }
+            resultJsonTextarea.value = storedRaw;
+            resultJsonCount.textContent = formatCharCount(storedRaw.length);
+        }
+
+        function saveState() {
+            const jsonStr = JSON.stringify(buildStateObject());
+            try {
+                localStorage.setItem(STORAGE_KEY, jsonStr);
+            } catch (e) {}
+            syncExportJsonFromStorage();
+        }
+
+        function syncFromQueue() {
+            const followedLines = parseUniqueLines(followedTextarea.value);
+            const notFollowLines = parseUniqueLines(notFollowTextarea.value);
+            const trashLines = parseUniqueLines(trashTextarea.value);
+            const excludeSet = new Set([...followedLines, ...notFollowLines, ...trashLines]);
+            const queueLines = normalizeKeepEmptyLines(queueTextarea, excludeSet);
+            const restLines = computeRest(queueLines, notFollowLines);
+            restTextarea.value = restLines.join('\n');
+            updateOpenButton(queueLines);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function syncFromFollowed() {
+            const followedLines = normalizeKeepEmptyLines(followedTextarea);
+            const followedSet = new Set(followedLines);
+            const notFollowLines = filterTextareaLines(notFollowTextarea, followedSet);
+            const trashLines = filterTextareaLines(trashTextarea, followedSet);
+            const sortedSet = new Set([...followedLines, ...notFollowLines, ...trashLines]);
+            const queueLines = filterTextareaLines(queueTextarea, sortedSet);
+            const restLines = computeRest(queueLines, notFollowLines);
+            restTextarea.value = restLines.join('\n');
+            updateOpenButton(queueLines);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function syncFromNotFollow() {
+            const notFollowLines = normalizeKeepEmptyLines(notFollowTextarea);
+            const notFollowSet = new Set(notFollowLines);
+            const followedLines = filterTextareaLines(followedTextarea, notFollowSet);
+            const trashLines = filterTextareaLines(trashTextarea, notFollowSet);
+            const sortedSet = new Set([...followedLines, ...notFollowLines, ...trashLines]);
+            const queueLines = filterTextareaLines(queueTextarea, sortedSet);
+            const restLines = computeRest(queueLines, notFollowLines);
+            restTextarea.value = restLines.join('\n');
+            updateOpenButton(queueLines);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function syncFromTrash() {
+            const trashLines = normalizeKeepEmptyLines(trashTextarea);
+            const trashSet = new Set(trashLines);
+            const followedLines = filterTextareaLines(followedTextarea, trashSet);
+            const notFollowLines = filterTextareaLines(notFollowTextarea, trashSet);
+            const sortedSet = new Set([...followedLines, ...notFollowLines, ...trashLines]);
+            const queueLines = filterTextareaLines(queueTextarea, sortedSet);
+            const restLines = computeRest(queueLines, notFollowLines);
+            restTextarea.value = restLines.join('\n');
+            updateOpenButton(queueLines);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function syncFromRest() {
+            const restLines = normalizeKeepEmptyLines(restTextarea);
+            const queueLines = parseUniqueLines(queueTextarea.value);
+            const followedLines = parseUniqueLines(followedTextarea.value);
+            const notFollowLines = parseUniqueLines(notFollowTextarea.value);
+            const trashLines = parseUniqueLines(trashTextarea.value);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function applyStateObject(parsed) {
+            followedTextarea.value = parsed['textarea-followed'] || '';
+            notFollowTextarea.value = parsed['textarea-not-follow'] || '';
+            trashTextarea.value = parsed['textarea-trash'] || '';
+            queueTextarea.value = parsed['textarea-queue'] || '';
+
+            const followedLines = parseUniqueLines(followedTextarea.value);
+            const followedSet = new Set(followedLines);
+            const notFollowLines = filterTextareaLines(notFollowTextarea, followedSet);
+            const followedNotFollowSet = new Set([...followedLines, ...notFollowLines]);
+            const trashLines = filterTextareaLines(trashTextarea, followedNotFollowSet);
+            const sortedSet = new Set([...followedLines, ...notFollowLines, ...trashLines]);
+            const queueLines = filterTextareaLines(queueTextarea, sortedSet);
+
+            const restLines = computeRest(queueLines, notFollowLines);
+            restTextarea.value = restLines.join('\n');
+
+            updateOpenButton(queueLines);
+            updateCounts(queueLines, followedLines, notFollowLines, trashLines, restLines);
+            saveState();
+        }
+
+        function handleImportJsonInput() {
+            const rawValue = importJsonTextarea.value;
+            importJsonCount.textContent = formatCharCount(rawValue.length);
+            const raw = rawValue.trim();
+            if (!raw) {
+                importJsonStatus.textContent = 'Paste localStorage JSON object to restore state';
+                importJsonStatus.style.color = '#555';
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                    importJsonStatus.textContent = 'Expected a JSON object matching localStorage structure';
+                    importJsonStatus.style.color = '#b91c1c';
+                    return;
+                }
+                const hasValidKey = STATE_KEYS.some(k => Object.prototype.hasOwnProperty.call(parsed, k));
+                if (!hasValidKey) {
+                    importJsonStatus.textContent = 'No valid state keys found in JSON';
+                    importJsonStatus.style.color = '#b91c1c';
+                    return;
+                }
+                applyStateObject(parsed);
+                importJsonStatus.textContent = 'Imported JSON into state and localStorage';
+                importJsonStatus.style.color = '#15803d';
+            } catch (e) {
+                importJsonStatus.textContent = 'Invalid JSON';
+                importJsonStatus.style.color = '#b91c1c';
+            }
+        }
+
+        function popFirstItem() {
+            const queueLines = parseUniqueLines(queueTextarea.value);
+            if (queueLines.length === 0) return null;
+            const first = queueLines[0];
+            const lines = queueTextarea.value.split(/\r?\n/);
+            let removed = false;
+            const remaining = [];
+            for (const line of lines) {
+                if (!removed && line.trim() === first) {
+                    removed = true;
+                    continue;
+                }
+                remaining.push(line);
+            }
+            queueTextarea.value = remaining.join('\n');
+            return first;
+        }
+
+        function loadState() {
+            importJsonCount.textContent = formatCharCount(importJsonTextarea.value.length);
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    updateOpenButton([]);
+                    updateCounts([], [], [], [], []);
+                    saveState();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                applyStateObject(parsed);
+            } catch (e) {
+                updateOpenButton([]);
+                updateCounts([], [], [], [], []);
+                saveState();
+            }
+        }
+
+        importJsonTextarea.addEventListener('input', handleImportJsonInput);
+        queueTextarea.addEventListener('input', syncFromQueue);
+        followedTextarea.addEventListener('input', syncFromFollowed);
+        notFollowTextarea.addEventListener('input', syncFromNotFollow);
+        trashTextarea.addEventListener('input', syncFromTrash);
+        restTextarea.addEventListener('input', syncFromRest);
+        resultJsonTextarea.addEventListener('input', () => {
+            resultJsonCount.textContent = formatCharCount(resultJsonTextarea.value.length);
+        });
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                loadState();
+            }
+        });
+
+        openUrlBtn.addEventListener('click', () => {
+            const queueLines = parseUniqueLines(queueTextarea.value);
+            if (queueLines.length === 0) return;
+            const username = queueLines[0].replace(/^@/, '');
+            window.open('https://instagram.com/' + encodeURIComponent(username) + '/', '_blank', 'noopener');
+        });
+
+        followedBtn.addEventListener('click', () => {
+            const item = popFirstItem();
+            if (!item) return;
+            const followedLines = parseUniqueLines(followedTextarea.value);
+            if (!followedLines.includes(item)) followedLines.push(item);
+            followedTextarea.value = followedLines.join('\n');
+            syncFromFollowed();
+        });
+
+        notFollowBtn.addEventListener('click', () => {
+            const item = popFirstItem();
+            if (!item) return;
+            const notFollowLines = parseUniqueLines(notFollowTextarea.value);
+            if (!notFollowLines.includes(item)) notFollowLines.push(item);
+            notFollowTextarea.value = notFollowLines.join('\n');
+            syncFromNotFollow();
+        });
+
+        trashBtn.addEventListener('click', () => {
+            const item = popFirstItem();
+            if (!item) return;
+            const trashLines = parseUniqueLines(trashTextarea.value);
+            if (!trashLines.includes(item)) trashLines.push(item);
+            trashTextarea.value = trashLines.join('\n');
+            syncFromTrash();
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadState);
+        } else {
+            loadState();
+        }
+    </script>
+</body>
+</html>
