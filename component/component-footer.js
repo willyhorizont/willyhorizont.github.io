@@ -8,7 +8,7 @@
             <div style="display: flex; flex-direction: column; align-items: center; border-top: 1px solid var(--light-border-color);">
                 <p style="margin-top: 8px;">Made with ❤️ by Willy Horizont</p>
                 <div style="width: 100%; display: flex; flex-direction: row; justify-content: center; flex-wrap: wrap;">
-                    <p style="text-align: center;">Version: 2.3.31 • Last updated: 26 Dec 2026 @ 06:10 PM</p>
+                    <p style="text-align: center;">Version: 2.3.32 • Last updated: 26 Dec 2026 @ 06:11 PM</p>
                 </div>
                 <div id="footer" style="width: 100%; display: flex; flex-direction: row; justify-content: center; flex-wrap: wrap; background-color: var(--accent-color-2); color: var(--dark-text-color);">
                 </div>

@@ -955,7 +955,6 @@
     "c3.lsp.enable": false,
     "c3.lsp.checkForUpdate": false,
     "zenMode.silentNotifications": true,
-    "liveServer.settings.port": 5501,
     // "workbench.notification.extensionHidingList": [
     //     "c3.vscode-c3"
     // ],
